@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elmfield</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f7f4;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+      --accent: #2d6a4f;
+      --accent-light: #d8f3dc;
+      --border: #e5e7eb;
+      --white: #ffffff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .help-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .help-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .help-btn kbd {
+      font-family: inherit;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 4px;
+      font-size: 0.75rem;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-primary { background: var(--accent); color: var(--white); }
+    .btn-secondary { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+
+    /* ── FEATURES ── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 2rem 6rem;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+    }
+
+    .feature-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* ── HELP MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--muted);
+      line-height: 1;
+      padding: 0.25rem;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .shortcut-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .shortcut-group-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .shortcut-row:last-child { border-bottom: none; }
+
+    .shortcut-keys {
+      display: flex;
+      gap: 0.3rem;
+    }
+
+    .shortcut-keys kbd {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 0.15rem 0.45rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .modal-footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="/">Elmfield</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="help-btn" id="helpBtn" aria-label="Open help">
+      Help <kbd>?</kbd>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Welcome to <span>Elmfield</span></h1>
+    <p>A clean, modern platform built for people who care about simplicity and quality.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#features">Get started</a>
+      <a class="btn btn-secondary" href="#about">Learn more</a>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="feature-card">
+      <div class="feature-icon">🌿</div>
+      <h3>Simple by design</h3>
+      <p>No unnecessary complexity. Every feature earns its place.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Fast &amp; reliable</h3>
+      <p>Optimised for performance so you can focus on what matters.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Privacy first</h3>
+      <p>Your data stays yours. We don't collect what we don't need.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">♿</div>
+      <h3>Accessible</h3>
+      <p>Built for everyone, with keyboard navigation and screen reader support.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    &copy; 2026 Elmfield. Press <kbd>?</kbd> for keyboard shortcuts.
+  </footer>
+
+  <!-- HELP MODAL -->
+  <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="helpTitle">Keyboard shortcuts &amp; help</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close help">&times;</button>
+      </div>
+
+      <div class="shortcut-group">
+        <div class="shortcut-group-title">General</div>
+        <div class="shortcut-row">
+          <span>Open this help panel</span>
+          <span class="shortcut-keys"><kbd>?</kbd></span>
+        </div>
+        <div class="shortcut-row">
+          <span>Close any dialog</span>
+          <span class="shortcut-keys"><kbd>Esc</kbd></span>
+        </div>
+      </div>
+
+      <div class="shortcut-group">
+        <div class="shortcut-group-title">Navigation</div>
+        <div class="shortcut-row">
+          <span>Go to home</span>
+          <span class="shortcut-keys"><kbd>G</kbd> <kbd>H</kbd></span>
+        </div>
+        <div class="shortcut-row">
+          <span>Go to features</span>
+          <span class="shortcut-keys"><kbd>G</kbd> <kbd>F</kbd></span>
+        </div>
+        <div class="shortcut-row">
+          <span>Go to top of page</span>
+          <span class="shortcut-keys"><kbd>G</kbd> <kbd>T</kbd></span>
+        </div>
+      </div>
+
+      <div class="shortcut-group">
+        <div class="shortcut-group-title">Accessibility</div>
+        <div class="shortcut-row">
+          <span>Skip to main content</span>
+          <span class="shortcut-keys"><kbd>Alt</kbd> <kbd>1</kbd></span>
+        </div>
+        <div class="shortcut-row">
+          <span>Skip to navigation</span>
+          <span class="shortcut-keys"><kbd>Alt</kbd> <kbd>2</kbd></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        Need more help? <a href="mailto:hello@elmfield.example" style="color: var(--accent);">hello@elmfield.example</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal   = document.getElementById('helpModal');
+      const helpBtn = document.getElementById('helpBtn');
+      const closeBtn = document.getElementById('modalClose');
+
+      function openHelp() {
+        modal.classList.add('open');
+        closeBtn.focus();
+      }
+
+      function closeHelp() {
+        modal.classList.remove('open');
+        helpBtn.focus();
+      }
+
+      helpBtn.addEventListener('click', openHelp);
+      closeBtn.addEventListener('click', closeHelp);
+
+      // Close when clicking the backdrop
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeHelp();
+      });
+
+      // Keyboard handler
+      let gPressed = false;
+      let gTimer;
+
+      document.addEventListener('keydown', function (e) {
+        // Don't capture shortcuts when typing in inputs
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        // Close on Escape
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          closeHelp();
+          return;
+        }
+
+        // Open help on '?'
+        if (e.key === '?' && !modal.classList.contains('open')) {
+          openHelp();
+          return;
+        }
+
+        // 'G' prefix navigation sequences
+        if (e.key.toUpperCase() === 'G' && !gPressed) {
+          gPressed = true;
+          clearTimeout(gTimer);
+          gTimer = setTimeout(function () { gPressed = false; }, 1000);
+          return;
+        }
+
+        if (gPressed) {
+          gPressed = false;
+          clearTimeout(gTimer);
+          if (e.key.toUpperCase() === 'H') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (e.key.toUpperCase() === 'F') {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+          } else if (e.key.toUpperCase() === 'T') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+
+        // Alt+1 / Alt+2 accessibility skips
+        if (e.altKey && e.key === '1') {
+          document.querySelector('.hero').scrollIntoView({ behavior: 'smooth' });
+        }
+        if (e.altKey && e.key === '2') {
+          document.querySelector('nav').scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+
+      // Trap focus inside modal when open
+      modal.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || !modal.classList.contains('open')) return;
+        const focusable = modal.querySelectorAll('button, a, [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last  = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
