@@ -1,0 +1,2 @@
+# MCP server config contains secrets - do not commit
+.mcp.json
